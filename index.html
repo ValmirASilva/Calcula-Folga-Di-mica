@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<title>MetalForm CNC | Punção & Matriz</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Segoe UI','Inter','Poppins',system-ui,-apple-system,sans-serif;
+    background:radial-gradient(ellipse at 30% 40%, #141a22, #07090e);
+    min-height:100vh;
+    padding:30px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.main{
+    max-width:1280px;
+    width:100%;
+    margin:0 auto;
+    background:linear-gradient(145deg,#1e2a32,#121a21);
+    border-radius:48px;
+    box-shadow:
+        0 25px 45px rgba(0,0,0,0.6),
+        inset 0 1px 0 rgba(255,255,255,0.1);
+
+    border:1px solid rgba(210,225,245,0.2);
+}
+
+.metal-header{
+    padding:28px 36px 20px 36px;
+    border-bottom:1px solid rgba(255,255,245,0.12);
+    background:linear-gradient(
+        135deg,
+        rgba(30,42,50,0.8) 0%,
+        rgba(12,18,24,0.9) 100%
+    );
+
+    border-radius:48px 48px 0 0;
+}
+
+h1{
+    font-size:2.7rem;
+    letter-spacing:-0.5px;
+
+    background:linear-gradient(
+        135deg,
+        #eef4ff,
+        #b8cae6,
+        #d0e2ff
+    );
+
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+
+    font-weight:700;
+    display:inline-flex;
+    align-items:center;
+    gap:12px;
+}
+
+.badge-cnc{
+    font-size:0.75rem;
+    background:#1e2e3b;
+    padding:5px 16px;
+    border-radius:40px;
+    color:#9fc8ff;
+    font-weight:600;
+    letter-spacing:1px;
+    border:1px solid #3c5668;
+}
+
+.sub{
+    color:#99badd;
+    margin-top:12px;
+    font-weight:400;
+    font-size:0.9rem;
+    letter-spacing:1px;
+    border-left:3px solid #3f9eff;
+    padding-left:16px;
+}
+
+.grid{
+    display:flex;
+    flex-wrap:wrap;
+    gap:28px;
+    padding:36px;
+}
+
+.card{
+    flex:1;
+    min-width:320px;
+
+    background:rgba(16,22,30,0.65);
+
+    border-radius:36px;
+    padding:28px 26px;
+
+    border:1px solid rgba(100,130,160,0.5);
+
+    box-shadow:
+        0 15px 35px rgba(0,0,0,0.3),
+        inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+label{
+    display:block;
+    margin-top:22px;
+    font-weight:600;
+    font-size:0.75rem;
+    text-transform:uppercase;
+    letter-spacing:1.5px;
+    color:#bdd4ff;
+}
+
+input, select{
+    width:100%;
+    padding:12px 18px;
+    margin-top:8px;
+
+    background:#0b1017;
+
+    border:1.5px solid #2e4050;
+    border-radius:28px;
+
+    font-size:1rem;
+    font-weight:500;
+    color:#f0f4ff;
+
+    outline:none;
+}
+
+input:focus, select:focus{
+    border-color:#3f9eff;
+    box-shadow:0 0 0 3px rgba(63,158,255,0.25);
+    background:#0d131c;
+}
+
+button{
+    width:100%;
+    padding:14px 20px;
+    margin-top:36px;
+
+    background:linear-gradient(
+        115deg,
+        #2d4458,
+        #1a2c3a
+    );
+
+    border:none;
+    border-radius:48px;
+
+    font-weight:700;
+    font-size:1.1rem;
+
+    color:#eaf4ff;
+
+    cursor:pointer;
+
+    letter-spacing:1px;
+
+    box-shadow:
+        0 6px 12px rgba(0,0,0,0.3),
+        inset 0 1px 0 rgba(255,255,255,0.1);
+}
+
+button:hover{
+    background:linear-gradient(
+        115deg,
+        #3a5a72,
+        #1e3343
+    );
+
+    transform:translateY(-2px);
+}
+
+.out{
+    margin-top:28px;
+
+    background:#0b111ad9;
+
+    border-radius:28px;
+
+    padding:20px 24px;
+
+    font-family:'JetBrains Mono','Fira Code',monospace;
+
+    font-size:0.85rem;
+    line-height:1.6;
+
+    border-left:4px solid #3f9eff;
+
+    color:#d1e5ff;
+}
+
+.out b{
+    color:#ffcf7a;
+}
+
+canvas{
+    width:100%;
+    max-width:520px;
+    height:auto;
+
+    background:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px),
+        #1e1e1e;
+
+    background-size:25px 25px;
+
+    border-radius:32px;
+
+    box-shadow:
+        0 16px 28px rgba(0,0,0,0.5),
+        inset 0 0 0 1px rgba(120,140,180,0.15);
+
+    display:block;
+    margin:0 auto;
+}
+
+.canvas-wrapper{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background:rgba(0,0,0,0.3);
+
+    border-radius:36px;
+    padding:12px;
+}
+
+.hide{
+    display:none;
+}
+
+@media (max-width:780px){
+
+    .grid{
+        padding:24px;
+        gap:20px;
+    }
+
+    h1{
+        font-size:1.9rem;
+    }
+
+    .metal-header{
+        padding:20px 24px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="main">
+
+<div class="metal-header">
+
+<h1>
+⚙️ METAL PUNCH
+<span style="font-weight:400;">|</span>
+MATRIZ CNC
+</h1>
+
+<div class="badge-cnc">
+CORTE • ESTAMPAGEM • FOLGA DINÂMICA
+</div>
+
+<div class="sub">
+PUNÇÃO + MATRIZ | CÁLCULO INDUSTRIAL PRECISO
+</div>
+
+</div>
+
+<div class="grid">
+
+<!-- ENTRADA -->
+
+<div class="card">
+
+<label>Tipo de Perfuração</label>
+
+<select id="tp" onchange="mostrarCampos()">
+
+<option value="r">Redondo (Circular)</option>
+
+<option value="q">Quadrado (Retangular)</option>
+
+<option value="o">Oblongo (Estádio)</option>
+
+</select>
+
+<label>Espessura do Material (mm)</label>
+
+<input type="number" id="e" placeholder="ex: 2.5" step="any">
+
+<label>Percentual de Folga (%)</label>
+
+<input type="number" id="f" value="20" step="any">
+
+<!-- REDONDO -->
+
+<div id="r1">
+
+<label>Diâmetro do Furo (mm)</label>
+
+<input type="number" id="d" placeholder="Ø ex: 12.0" step="any">
+
+</div>
+
+<!-- QUADRADO -->
+
+<div id="q1" class="hide">
+
+<label>Comprimento (mm)</label>
+
+<input type="number" id="qc" placeholder="comprimento" step="any">
+
+<label style="margin-top:12px;">Largura (mm)</label>
+
+<input type="number" id="ql" placeholder="largura" step="any">
+
+</div>
+
+<!-- OBLONGO -->
+
+<div id="o1" class="hide">
+
+<label>Comprimento do Oblongo (mm)</label>
+
+<input type="number" id="oc" placeholder="ex: 35" step="any">
+
+<label style="margin-top:12px;">Largura do Oblongo (mm)</label>
+
+<input type="number" id="ol" placeholder="ex: 12" step="any">
+
+</div>
+
+<button onclick="calcular()">
+⟡ CALCULAR E DESENHAR ⟡
+</button>
+
+<div class="out" id="rt">
+
+█▀▀▄ █░░░█ █▀▀ █▀▀█ <br>
+Aguardando parâmetros...
+
+</div>
+
+</div>
+
+<!-- DESENHO -->
+
+<div class="card"
+style="
+display:flex;
+flex-direction:column;
+justify-content:center;
+">
+
+<label
+style="
+text-align:center;
+margin-bottom:12px;
+">
+
+✧ GEOMETRIA DA FERRAMENTA ✧
+
+</label>
+
+<div class="canvas-wrapper">
+
+<canvas
+id="cv"
+width="500"
+height="500"
+style="
+width:100%;
+height:auto;
+max-width:500px;
+aspect-ratio:1/1;
+">
+</canvas>
+
+</div>
+
+<div
+style="
+font-size:12px;
+text-align:center;
+margin-top:18px;
+color:#9bbce0;
+">
+
+contorno da punção (escala ilustrativa)
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+function mostrarCampos(){
+
+    let t = document.getElementById("tp").value;
+
+    document.getElementById("r1").classList.add("hide");
+    document.getElementById("q1").classList.add("hide");
+    document.getElementById("o1").classList.add("hide");
+
+    if(t == "r"){
+        document.getElementById("r1").classList.remove("hide");
+    }
+
+    if(t == "q"){
+        document.getElementById("q1").classList.remove("hide");
+    }
+
+    if(t == "o"){
+        document.getElementById("o1").classList.remove("hide");
+    }
+}
+
+function calcular(){
+
+    let t = document.getElementById("tp").value;
+
+    let e = parseFloat(document.getElementById("e").value);
+
+    let f = parseFloat(document.getElementById("f").value);
+
+    if(isNaN(e) || e <= 0){
+
+        alert("Informe a espessura");
+
+        return;
+    }
+
+    if(isNaN(f) || f <= 0){
+
+        alert("Informe a folga");
+
+        return;
+    }
+
+    let resistencia = 45;
+
+    let ft = e * (f / 100);
+
+    let fl = ft / 2;
+
+    let r = "";
+
+    let c = document.getElementById("cv");
+
+    let x = c.getContext("2d");
+
+    // FUNDO AUTOCAD
+
+    x.clearRect(0, 0, 500, 500);
+
+    x.fillStyle = "#1e1e1e";
+
+    x.fillRect(0, 0, 500, 500);
+
+    // GRADE
+
+    x.shadowBlur = 0;
+
+    x.strokeStyle = "rgba(255,255,255,0.05)";
+
+    x.lineWidth = 1;
+
+    for(let i = 0; i < 500; i += 25){
+
+        x.beginPath();
+        x.moveTo(i, 0);
+        x.lineTo(i, 500);
+        x.stroke();
+
+        x.beginPath();
+        x.moveTo(0, i);
+        x.lineTo(500, i);
+        x.stroke();
+    }
+
+    // DESENHO PRINCIPAL
+
+    x.strokeStyle = "#00b7ff";
+
+    x.lineWidth = 4;
+
+    x.shadowColor = "#00d4ff";
+
+    x.shadowBlur = 12;
+
+    /* REDONDO */
+
+    if(t == "r"){
+
+        let d = parseFloat(document.getElementById("d").value);
+
+        if(isNaN(d) || d <= 0){
+
+            alert("Informe o diâmetro");
+
+            return;
+        }
+
+        let p = d;
+
+        let m = d + ft;
+
+        let perimetro = Math.PI * d;
+
+        let forca = perimetro * e * resistencia;
+
+        let ton = forca / 1000;
+
+        r += "<b>PERFURAÇÃO REDONDA</b><br><br>";
+
+        r += "Punção: " + p.toFixed(2) + " mm<br>";
+
+        r += "Matriz: " + m.toFixed(2) + " mm<br><br>";
+
+        r += "Folga Total: " + ft.toFixed(2) + " mm<br>";
+
+        r += "Folga por lado: " + fl.toFixed(2) + " mm<br><br>";
+
+        r += "Perímetro de corte: " + perimetro.toFixed(2) + " mm<br>";
+
+        r += "Força de corte: " + forca.toFixed(2) + " kgf<br>";
+
+        r += "Tonelagem necessária: " + ton.toFixed(2) + " Ton<br>";
+
+        x.beginPath();
+
+        x.arc(250, 250, 100, 0, Math.PI * 2);
+
+        x.stroke();
+    }
+
+    /* QUADRADO */
+
+    if(t == "q"){
+
+        let c1 = parseFloat(document.getElementById("qc").value);
+
+        let l1 = parseFloat(document.getElementById("ql").value);
+
+        if(isNaN(c1) || isNaN(l1)){
+
+            alert("Informe comprimento e largura");
+
+            return;
+        }
+
+        let mc = c1 + ft;
+
+        let ml = l1 + ft;
+
+        let perimetro = (c1 * 2) + (l1 * 2);
+
+        let forca = perimetro * e * resistencia;
+
+        let ton = forca / 1000;
+
+        r += "<b>PERFURAÇÃO QUADRADA</b><br><br>";
+
+        r += "Punção: " + c1.toFixed(2) + " x " + l1.toFixed(2) + " mm<br>";
+
+        r += "Matriz: " + mc.toFixed(2) + " x " + ml.toFixed(2) + " mm<br><br>";
+
+        r += "Folga Total: " + ft.toFixed(2) + " mm<br>";
+
+        r += "Folga por lado: " + fl.toFixed(2) + " mm<br><br>";
+
+        r += "Perímetro de corte: " + perimetro.toFixed(2) + " mm<br>";
+
+        r += "Força de corte: " + forca.toFixed(2) + " kgf<br>";
+
+        r += "Tonelagem necessária: " + ton.toFixed(2) + " Ton<br>";
+
+        x.strokeRect(150, 150, 220, 150);
+    }
+
+    /* OBLONGO */
+
+    if(t == "o"){
+
+        let c2 = parseFloat(document.getElementById("oc").value);
+
+        let l2 = parseFloat(document.getElementById("ol").value);
+
+        if(isNaN(c2) || isNaN(l2)){
+
+            alert("Informe comprimento e largura do oblongo");
+
+            return;
+        }
+
+        let mc2 = c2 + ft;
+
+        let ml2 = l2 + ft;
+
+        let perimetro =
+            (2 * (c2 - l2))
+            +
+            (Math.PI * l2);
+
+        let forca =
+            perimetro * e * resistencia;
+
+        let ton = forca / 1000;
+
+        r += "<b>PERFURAÇÃO OBLONGA</b><br><br>";
+
+        r += "Punção: " + c2.toFixed(2) + " x " + l2.toFixed(2) + " mm<br>";
+
+        r += "Matriz: " + mc2.toFixed(2) + " x " + ml2.toFixed(2) + " mm<br><br>";
+
+        r += "Folga Total: " + ft.toFixed(2) + " mm<br>";
+
+        r += "Folga por lado: " + fl.toFixed(2) + " mm<br><br>";
+
+        r += "Perímetro de corte: " + perimetro.toFixed(2) + " mm<br>";
+
+        r += "Força de corte: " + forca.toFixed(2) + " kgf<br>";
+
+        r += "Tonelagem necessária: " + ton.toFixed(2) + " Ton<br>";
+
+        desenharOblongo(x, 140, 200, 220, 80);
+    }
+
+    document.getElementById("rt").innerHTML = r;
+}
+
+function desenharOblongo(ctx, x, y, w, h){
+
+    let raio = h / 2;
+
+    ctx.beginPath();
+
+    ctx.moveTo(x + raio, y);
+
+    ctx.lineTo(x + w - raio, y);
+
+    ctx.arc(
+        x + w - raio,
+        y + raio,
+        raio,
+        -Math.PI/2,
+        Math.PI/2
+    );
+
+    ctx.lineTo(x + raio, y + h);
+
+    ctx.arc(
+        x + raio,
+        y + raio,
+        raio,
+        Math.PI/2,
+        -Math.PI/2
+    );
+
+    ctx.closePath();
+
+    ctx.stroke();
+}
+
+mostrarCampos();
+
+</script>
+
+</body>
+</html>
